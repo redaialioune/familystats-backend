@@ -3,7 +3,7 @@ import { drizzle } from "drizzle-orm/libsql"
 import * as schema from "./schema"
 
 const sqlite = createClient({
-  url: "sqlite.db"
+  url: "file:sqlite.db"
 });
 
 export const db = drizzle(sqlite, { schema });
