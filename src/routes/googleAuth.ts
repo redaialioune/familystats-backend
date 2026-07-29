@@ -11,7 +11,7 @@ router.get("/auth/google/callback", passport.authenticate("google", {
   session: false
 }), (req, res) => {
   if (req.user === undefined) {
-    return res.status(401).json({ error: "Unauthorized", message: "User is not logged in." });
+    return res.status(401).json({ error: "unauthorized", message: "User is not logged in." });
   }
 
   // TODO: make this a short-lived token and use refresh tokens every time they expire

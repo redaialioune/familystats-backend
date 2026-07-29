@@ -1,16 +1,26 @@
 import { User } from "./types";
+import { FRONTEND_URL } from "./constants";
 import express from "express";
 import cookieParser from "cookie-parser"
 import passport from "passport"
 import jwt from "jsonwebtoken"
+import cors from "cors"
 import "./db/sqlite";
 import "./auth";
+
+import { db } from "./db/sqlite";
+import { users as usersTable, identities as identitiesTable } from "./db/schema";
+import { eq } from "drizzle-orm";
 
 // ROUTES //
 import googleAuth from "./routes/googleAuth";
 //        //
 
 const app = express();
+app.use(cors({
+  origin: FRONTEND_URL,
+  credentials: true
+}));
 app.use(cookieParser());
 app.use(passport.initialize());
 app.use(googleAuth);
@@ -48,7 +58,32 @@ app.use((req, res, next) => {
 // EVERYTHING ELSE GOES HERE
 app.get("/me", (req, res) => {
   res.status(200).send(req.user);
+});
+
+app.post("/account/verify", (req, res) => {
+  const user = db.query.users.findFirst({ where: (users, {eq}) => eq(users.id, req.user?.id ?? -1) });
+  if (user == undefined) {
+    res.clearCookie("token");
+    res.status(401).json({ error: "no_user", message: "User does not exist. Please re-login." });
+  }
+
+  res.status(200).json({ ok: true });
+});
+
+app.post("/account/logout", (req, res) => {
+  res.clearCookie("token");
+  res.status(200).json({ ok: true });
 })
+
+app.post("/account/delete", async (req, res) => {
+  if (req.user === undefined) {
+    return res.status(400);
+  }
+
+  await db.delete(usersTable).where(eq(usersTable.id, req.user.id));
+  res.clearCookie("token");
+  res.status(200).json({ ok: true });
+});
 
 // OTHER //
 app.listen(8080, () => {
