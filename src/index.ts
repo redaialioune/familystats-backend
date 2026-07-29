@@ -1,9 +1,12 @@
-import { DASHBOARD_URL } from "../constants";
 import express from "express";
 import passport from "passport"
 import session from "express-session"
 import "./db/sqlite";
 import "./auth";
+
+// ROUTES //
+import googleAuth from "./routes/googleAuth";
+//        //
 
 const app = express();
 app.use(session({
@@ -11,21 +14,15 @@ app.use(session({
   resave: false,
   saveUninitialized: true
 }));
+
 app.use(passport.initialize());
 app.use(passport.session());
+app.use(googleAuth);
 
-// GOOGLE AUTH //
-app.get("/auth/google", passport.authenticate("google", { scope: ["profile", "email"] }));
-app.get("/auth/google/callback", passport.authenticate("google", { 
-  failureRedirect: "/auth/google/failure"
-}), (req, res) => {
-  res.redirect(DASHBOARD_URL);
+// OTHER //
+app.listen(8080, () => {
+  console.log("server running at http://localhost:8080");
 });
-
-app.get("/auth/google/failure", (req, res) => {
-  res.send("Could not authenticate with google, please try again later.");
-});
-//             //
 
 app.use((req, res) => {
   res.status(404).send({
@@ -34,7 +31,3 @@ app.use((req, res) => {
     message: `unknown url`
   });
 })
-
-app.listen(8080, () => {
-  console.log("server running at http://localhost:8080");
-});
