@@ -1,8 +1,8 @@
 export type Provider = "Google";
-export type User = {
+export interface User {
   id: number,
   username: string;
   email: string;
-  photo?: string;
+  photo: string | null;
   createdAt: Date;
 };

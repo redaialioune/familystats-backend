@@ -12,8 +12,8 @@ function getUsername(profile: GoogleProfile): string {
   return profile.username ?? profile.displayName.toLowerCase();
 }
 
-function getPhoto(profile: GoogleProfile): string | undefined {
-  return profile.photos?.[0]?.value
+function getPhoto(profile: GoogleProfile): string | null {
+  return profile.photos?.[0]?.value ?? null;
 }
 
 function userCallback(userId: number, profile: GoogleProfile, cb: VerifyCallback) {
@@ -65,7 +65,7 @@ async (accessToken, refreshToken, profile, cb) => {
       email: existingUser.email,
       createdAt: existingUser.createdAt,
       photo: existingUser.photo
-    } as User);
+    });
     return;
   }
 
@@ -89,7 +89,7 @@ async (accessToken, refreshToken, profile, cb) => {
     email: primaryEmail,
     photo: photo,
     createdAt: users[0].createdAt
-  } as User);
+  });
 }));
 
 passport.serializeUser((user, done) => {
