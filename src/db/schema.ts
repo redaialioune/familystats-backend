@@ -6,7 +6,8 @@ export const users = sqliteTable("users", {
   username: text("username").notNull(),
   email: text("email").notNull().unique(),
   passwordHash: text("password_hash"),
-  createdAt: integer("created_at", { mode: "timestamp" }).$defaultFn(() => new Date())
+  photo: text("photo"),
+  createdAt: integer("created_at", { mode: "timestamp" }).notNull().$defaultFn(() => new Date())
 });
 
 // users who registered or logged in with a third-party
