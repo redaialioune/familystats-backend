@@ -8,12 +8,9 @@ import cors from "cors"
 import "./db/sqlite";
 import "./auth";
 
-import { db } from "./db/sqlite";
-import { users as usersTable, identities as identitiesTable } from "./db/schema";
-import { eq } from "drizzle-orm";
-
 // ROUTES //
 import googleAuth from "./routes/googleAuth";
+import accountRoute from "./routes/account";
 //        //
 
 const app = express();
@@ -56,38 +53,11 @@ app.use((req, res, next) => {
 });
 
 // EVERYTHING ELSE GOES HERE
-app.get("/me", (req, res) => {
-  res.status(200).send(req.user);
-});
-
-app.post("/account/verify", (req, res) => {
-  const user = db.query.users.findFirst({ where: (users, {eq}) => eq(users.id, req.user?.id ?? -1) });
-  if (user == undefined) {
-    res.clearCookie("token");
-    res.status(401).json({ error: "no_user", message: "User does not exist. Please re-login." });
-  }
-
-  res.status(200).json({ ok: true });
-});
-
-app.post("/account/logout", (req, res) => {
-  res.clearCookie("token");
-  res.status(200).json({ ok: true });
-})
-
-app.post("/account/delete", async (req, res) => {
-  if (req.user === undefined) {
-    return res.status(400);
-  }
-
-  await db.delete(usersTable).where(eq(usersTable.id, req.user.id));
-  res.clearCookie("token");
-  res.status(200).json({ ok: true });
-});
+app.use("/account", accountRoute);
 
 // OTHER //
 app.listen(8080, () => {
-  console.log("server running at http://localhost:8080");
+  console.log(`server running on http://localhost:8080`);
 });
 
 app.use((req, res) => {
