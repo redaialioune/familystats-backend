@@ -15,6 +15,8 @@ router.get("/me", async (req, res) => {
   res.status(200).send(req.user);
 });
 
+// TODO: re-implement these after short-lived tokens have been implemented.
+/*
 router.post("/logout", (req, res) => {
   res.clearCookie("token");
   res.status(200).json({ ok: true });
@@ -29,5 +31,6 @@ router.post("/delete", async (req, res) => {
   res.clearCookie("token");
   res.status(200).json({ ok: true });
 });
+*/
 
 export default router;

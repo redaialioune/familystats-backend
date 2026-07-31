@@ -9,7 +9,8 @@ function getPrimary(profile: GoogleProfile): string | undefined {
 }
 
 function getUsername(profile: GoogleProfile): string {
-  return profile.username ?? profile.displayName.toLowerCase();
+  const username = profile.username ?? profile.displayName.toLowerCase();
+  return username.replaceAll(" ", "_");
 }
 
 function getPhoto(profile: GoogleProfile): string | null {
