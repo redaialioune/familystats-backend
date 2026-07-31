@@ -31,14 +31,9 @@ function verifyJWT(token: string): User | undefined {
 }
 
 app.use((req, res, next) => {
-  const token = req.headers.authorization;
+  const token = req.cookies?.token;
   if (!token) {
     return res.status(401).json({ error: "unauthorized", message: "User is not logged in." });
-  }
-
-  const cookie = req.cookies?.token;
-  if (!cookie || cookie != token) {
-    return res.status(418).json({ error: "stop_trying", message: "bro doesn't know what hes doing lol" });
   }
   
   const user = verifyJWT(token);
