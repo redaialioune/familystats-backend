@@ -18,10 +18,34 @@ router.get("/all", async (req, res) => {
   res.status(200).json(members);
 });
 
+router.delete("/:id", async (req, res) => {
+  if (req.user == undefined) {
+    return;
+  }
+
+  const idStr = req.params.id;
+  const id = Number.parseInt(idStr, 10);
+  if (Number.isNaN(id) || String(id) != idStr.trim()) {
+    res.status(400).json({
+      status: "error",
+      error: "invalid_url",
+      message: "expected the id to be an integer."
+    });
+    return;
+  }
+
+  await db.delete(membersTable).where(eq(membersTable.id, id));
+  res.status(400).json({ status: "ok", id: id });
+})
+
 router.post("/", async (req, res) => {
   const { firstName, familyName, born } = req.body as MemberPostRequest;
   if (!firstName || !familyName || !born) {
-    res.status(400).json({ status: "error", error: "missing_fields", message: "missing required fields." });
+    res.status(400).json({ 
+      status: "error",
+      error: "missing_fields",
+      message: "missing required fields." 
+    });
     return;
   }
 
