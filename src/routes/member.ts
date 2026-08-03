@@ -1,9 +1,22 @@
 import { Router } from "express";
-import { MemberPostRequest } from "../types";
+import { Member, MemberPostRequest } from "../types";
 import { db } from "../db/sqlite";
 import { members as membersTable } from "../db/schema";
+import { eq } from "drizzle-orm";
 
 const router = Router();
+
+router.get("/all", async (req, res) => {
+  if (req.user == undefined) {
+    return;
+  }
+
+  const members: Member[] = await db.select()
+    .from(membersTable)
+    .where(eq(membersTable.userId, req.user.id));
+
+  res.status(200).json(members);
+});
 
 router.post("/", async (req, res) => {
   const { firstName, familyName, born } = req.body as MemberPostRequest;

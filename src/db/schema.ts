@@ -25,7 +25,7 @@ export const members = sqliteTable("members", {
   firstName: text("firstName").notNull(),
   familyName: text("familyName").notNull(),
   born: integer("born_at", { mode: "timestamp" }).notNull(),
-  behaviour: integer("behaviour").default(20),
+  behaviour: integer("behaviour").notNull().default(20),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull().$defaultFn(() => new Date())
 });
 
