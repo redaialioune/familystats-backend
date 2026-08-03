@@ -3,6 +3,7 @@ import { Member, MemberPostRequest } from "../types";
 import { db } from "../db/sqlite";
 import { members as membersTable } from "../db/schema";
 import { eq } from "drizzle-orm";
+import { toNumber } from "../utils";
 
 const router = Router();
 
@@ -23,13 +24,25 @@ router.delete("/:id", async (req, res) => {
     return;
   }
 
-  const idStr = req.params.id;
-  const id = Number.parseInt(idStr, 10);
-  if (Number.isNaN(id) || String(id) != idStr.trim()) {
+  const id = toNumber(req.params.id);
+  if (id === undefined) {
     res.status(400).json({
       status: "error",
       error: "invalid_url",
       message: "expected the id to be an integer."
+    });
+    return;
+  }
+
+  const memberData = await db.query.members.findFirst({
+    where: (members, {eq}) => eq(members.id, id)
+  });
+
+  if (memberData === undefined || memberData.userId != req.user.id) {
+    res.status(403).json({
+      status: "error",
+      error: "no_access",
+      message: "you cannot delete a member that you do not have access to."
     });
     return;
   }
