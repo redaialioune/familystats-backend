@@ -11,6 +11,7 @@ import "./auth";
 // ROUTES //
 import googleAuth from "./routes/googleAuth";
 import accountRoute from "./routes/account";
+import memberRoute from "./routes/member";
 //        //
 
 const app = express();
@@ -20,6 +21,7 @@ app.use(cors({
 }));
 app.use(cookieParser());
 app.use(passport.initialize());
+app.use(express.json());
 app.use(googleAuth);
 
 function verifyJWT(token: string): User | undefined {
@@ -33,12 +35,20 @@ function verifyJWT(token: string): User | undefined {
 app.use((req, res, next) => {
   const token = req.cookies?.token;
   if (!token) {
-    return res.status(401).json({ error: "unauthorized", message: "User is not logged in." });
+    return res.status(401).json({ 
+      status: "error",
+      error: "unauthorized",
+      message: "User is not logged in."
+    });
   }
   
   const user = verifyJWT(token);
   if (!user) {
-    res.status(403).json({ error: "unauthorized", message: "Invalid or expired token." });
+    res.status(403).json({
+      status: "error",
+      error: "unauthorized",
+      message: "Invalid or expired token." 
+    });
     res.clearCookie("token");
     return;
   }
@@ -49,6 +59,7 @@ app.use((req, res, next) => {
 
 // EVERYTHING ELSE GOES HERE
 app.use("/account", accountRoute);
+app.use("/member", memberRoute);
 
 // OTHER //
 app.listen(8080, () => {
@@ -57,8 +68,8 @@ app.listen(8080, () => {
 
 app.use((req, res) => {
   res.status(404).send({
+    status: "error",
     error: "not_found",
-    status: 404,
     message: `unknown url`
   });
 })

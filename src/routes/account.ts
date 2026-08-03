@@ -9,7 +9,12 @@ router.get("/me", async (req, res) => {
   const user = await db.query.users.findFirst({ where: (users, {eq}) => eq(users.id, req.user?.id ?? -1) });
   if (user == undefined) {
     res.clearCookie("token");
-    res.status(401).json({ error: "no_user", message: "User does not exist. Please re-login." });
+    res.status(401).json({ 
+      status: "error",
+      error: "no_user",
+      message: "User does not exist. Please re-login." 
+    });
+    return;
   }
 
   res.status(200).send(req.user);

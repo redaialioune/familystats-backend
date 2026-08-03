@@ -1,3 +1,4 @@
+export type CommentIssuer = "Father" | "Mother";
 export type Provider = "Google";
 export interface User {
   id: number,
@@ -6,3 +7,19 @@ export interface User {
   photo: string | null;
   createdAt: Date;
 };
+
+export interface Member {
+  id: number;
+  userId: number;
+  firstName: string;
+  familyName: string;
+  born: Date;
+  behaviour: number;
+  createdAt: Date;
+}
+
+export interface MemberPostRequest {
+  firstName: string;
+  familyName: string;
+  born: string; // date automatically gets converted to string in JS
+}
