@@ -71,9 +71,9 @@ router.post("/", async (req, res) => {
     firstName: firstName,
     familyName: familyName,
     born: new Date(born)
-  }).returning({ id: membersTable.id });
+  }).returning();
 
-  res.status(201).json({ status: "ok", id: members[0].id });
+  res.status(201).json({ status: "ok", ...members[0] });
 });
 
 export default router;
