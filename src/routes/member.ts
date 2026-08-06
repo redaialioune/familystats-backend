@@ -48,7 +48,7 @@ router.delete("/:id", async (req, res) => {
   }
 
   await db.delete(membersTable).where(eq(membersTable.id, id));
-  res.status(204);
+  res.status(204).json({ status: "ok" });
 })
 
 router.post("/", async (req, res) => {
