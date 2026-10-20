@@ -6,7 +6,10 @@ import { db } from "../db/sqlite";
 const router = Router();
 
 router.get("/me", async (req, res) => {
-  const user = await db.query.users.findFirst({ where: (users, {eq}) => eq(users.id, req.user?.id ?? -1) });
+  const user = await db.query.users.findFirst({ 
+    where: (users, {eq}) => eq(users.id, req.user?.id ?? -1) 
+  });
+  
   if (user == undefined) {
     res.clearCookie("token");
     res.status(401).json({ 
@@ -17,7 +20,7 @@ router.get("/me", async (req, res) => {
     return;
   }
 
-  res.status(200).send(req.user);
+  res.status(200).send({ status: "ok", ...req.user });
 });
 
 // TODO: re-implement these after short-lived tokens have been implemented.
