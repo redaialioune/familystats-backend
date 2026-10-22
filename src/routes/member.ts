@@ -7,6 +7,11 @@ import { toNumber } from "../utils";
 import { ResponseError, ResponseSuccess } from "../resp";
 
 const router = Router();
+
+function clamp(value: number, min: number, max: number) {
+  return Math.min(Math.max(value, min), max);
+}
+
 async function validateMember(userId: number, id: number): Promise<boolean> {
   const memberData = await db.query.members.findFirst({
     where: (members, {eq}) => eq(members.id, id)
@@ -88,8 +93,9 @@ router.patch("/:id", async (req, res) => {
   }
 
   // PATCHES //
-  if (behaviour_note !== undefined) {
-    await db.update(membersTable).set({ behaviour: behaviour_note }).where(eq(membersTable.id, id));
+  if (behaviour_note !== undefined && typeof behaviour_note == "number") {
+    const clamped = clamp(behaviour_note, 0, 20);
+    await db.update(membersTable).set({ behaviour: clamped }).where(eq(membersTable.id, id));
   }
   //         //
 

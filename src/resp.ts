@@ -17,7 +17,7 @@ export class ResponseError {
     res.status(404).json({
       status: "error",
       error: "not_found",
-      message:" this link does not exist."
+      message: "this link does not exist."
     });
   }
 
