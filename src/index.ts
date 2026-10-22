@@ -36,12 +36,12 @@ function verifyJWT(token: string): User | undefined {
 
 app.use((req, res, next) => {
   const token = req.cookies?.token;
-  if (!token) {
+  if (token === undefined) {
     return ResponseError.unauthorized(res);
   }
   
   const user = verifyJWT(token);
-  if (!user) {
+  if (user === undefined) {
     res.clearCookie("token");
     return ResponseError.unauthorized(res, "invalid or expired token.");
   }

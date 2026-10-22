@@ -25,7 +25,7 @@ router.post("/:memberId", async (req, res) => {
   }
 
   const { comment, deduction } = req.body as MischiefPostRequest;
-  if (!comment || !deduction) {
+  if (comment === undefined || deduction === undefined) {
     ResponseError.missing_fields(res, "missing required fields.");
     return;
   }

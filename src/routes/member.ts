@@ -47,7 +47,7 @@ router.post("/", async (req, res) => {
   }
 
   const { firstName, familyName, born } = req.body as MemberPostRequest;
-  if (!firstName || !familyName || !born) {
+  if (firstName === undefined || familyName === undefined || born == undefined) {
     ResponseError.missing_fields(res, "missing required fields.");
     return;
   }

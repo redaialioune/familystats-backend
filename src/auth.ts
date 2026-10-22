@@ -19,7 +19,7 @@ function getPhoto(profile: GoogleProfile): string | null {
 
 function userCallback(userId: number, profile: GoogleProfile, cb: VerifyCallback) {
   const primary = getPrimary(profile);
-  if (!primary) {
+  if (primary === undefined) {
     cb(Error("No email found."));
     return;
   }
