@@ -30,6 +30,11 @@ router.post("/:memberId", async (req, res) => {
     return;
   }
 
+  if (typeof comment != "string" || typeof deduction != "number") {
+    ResponseError.bad_fields(res, "bad fields.");
+    return;
+  }
+
 	await db.insert(mischiefTable).values({
 		memberId: memberId,
 		deduction: clamp(deduction, 0, 20),

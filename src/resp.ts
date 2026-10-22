@@ -44,6 +44,14 @@ export class ResponseError {
       message: message
     });
   }
+
+  public static bad_fields(res: Response, message: string) {
+    res.status(400).json({ 
+      status: "error",
+      error: "bad_fields",
+      message: message
+    });
+  }
 }
 
 export class ResponseSuccess {

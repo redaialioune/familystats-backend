@@ -52,6 +52,11 @@ router.post("/", async (req, res) => {
     return;
   }
 
+  if (typeof firstName != "string" || typeof familyName != "string" || typeof born != "string") {
+    ResponseError.bad_fields(res, "bad fields.");
+    return;
+  }
+
   const members = await db.insert(membersTable).values({
     userId: req.user.id,
     firstName: firstName,
@@ -82,8 +87,8 @@ router.patch("/:id", async (req, res) => {
 
   // PATCHES //
   if (behaviour_note !== undefined && typeof behaviour_note == "number") {
-    const clamped = clamp(behaviour_note, 0, 20);
-    await db.update(membersTable).set({ behaviour: clamped }).where(eq(membersTable.id, id));
+    const restriction = Math.min(behaviour_note, 20);
+    await db.update(membersTable).set({ behaviour: restriction }).where(eq(membersTable.id, id));
   }
   //         //
 
