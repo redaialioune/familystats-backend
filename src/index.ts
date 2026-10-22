@@ -12,6 +12,7 @@ import "./auth";
 import googleAuth from "./routes/googleAuth";
 import accountRoute from "./routes/account";
 import memberRoute from "./routes/member";
+import mischiefRoute from "./routes/mischief"
 //        //
 
 const app = express();
@@ -60,6 +61,7 @@ app.use((req, res, next) => {
 // EVERYTHING ELSE GOES HERE
 app.use("/account", accountRoute);
 app.use("/member", memberRoute);
+app.use("/mischief", mischiefRoute);
 
 // OTHER //
 app.listen(8080, () => {

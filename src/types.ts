@@ -23,3 +23,7 @@ export interface MemberPostRequest {
   familyName: string;
   born: string; // date automatically gets converted to string in JS
 }
+
+export interface MemberPatchRequest {
+  behaviour_note?: number;
+}
