@@ -32,8 +32,7 @@ export const members = sqliteTable("members", {
 export const mischief = sqliteTable("mischief", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   memberId: integer("member_id").notNull().references(() => members.id, { onDelete: "cascade" }),
-  cost: integer("cost").notNull(), // cost applied to the behaviour note (-4, -2 etc.)
-  comment: text("comment"),
-  commentBy: text("comment_by").$type<CommentIssuer>().default("Mother"),
+  deduction: integer("deduction").notNull(), // cost applied to the behaviour note (-4, -2 etc.)
+  comment: text("comment").notNull(),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull().$defaultFn(() => new Date())
 });

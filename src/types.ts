@@ -27,3 +27,8 @@ export interface MemberPostRequest {
 export interface MemberPatchRequest {
   behaviour_note?: number;
 }
+
+export interface MischiefPostRequest {
+  comment: string;
+  deduction: number;
+}
