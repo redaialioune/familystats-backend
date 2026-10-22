@@ -31,11 +31,9 @@ export class ResponseError {
 }
 
 export class ResponseSuccess {
-  // DISCLAIMER: it automatically spreads the object
-  // TODO: just returns the object in a "data" field like .array
   public static object<T extends Record<string, any>>(res: Response, status: number, data?: T) {
     const obj: T = (data ?? {}) as T;
-    res.status(status).send({ status: "ok", ...obj });
+    res.status(status).send({ status: "ok", data: obj });
   }
 
   public static array<T extends Array<any>>(res: Response, status: number, data: T) {
