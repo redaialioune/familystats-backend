@@ -5,6 +5,22 @@ export class ResponseError {
     res.status(status).json({ status: "error", error, message });
   }
 
+  public static unauthorized(res: Response, message: string = "user is not logged in.") {
+    res.status(401).json({
+      status: "error",
+      error: "unauthorized",
+      message: message
+    });
+  }
+
+  public static not_found(res: Response) {
+    res.status(404).json({
+      status: "error",
+      error: "not_found",
+      message:" this link does not exist."
+    });
+  }
+
 	public static invalid_url_params(res: Response, message: string) {
 		res.status(400).json({
 			status: "error",

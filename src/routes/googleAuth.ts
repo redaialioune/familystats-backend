@@ -2,6 +2,7 @@ import { Router } from "express";
 import { DASHBOARD_URL } from "../constants";
 import passport from "passport";
 import jwt from "jsonwebtoken";
+import { ResponseError } from "../resp";
 
 const router = Router();
 
@@ -11,7 +12,7 @@ router.get("/auth/google/callback", passport.authenticate("google", {
   session: false
 }), (req, res) => {
   if (req.user === undefined) {
-    return res.status(401).json({ error: "unauthorized", message: "User is not logged in." });
+    return ResponseError.unauthorized(res);
   }
 
   // TODO: make this a short-lived token and use refresh tokens every time they expire

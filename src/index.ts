@@ -13,6 +13,7 @@ import googleAuth from "./routes/googleAuth";
 import accountRoute from "./routes/account";
 import memberRoute from "./routes/member";
 import mischiefRoute from "./routes/mischief"
+import { ResponseError } from "./resp";
 //        //
 
 const app = express();
@@ -36,22 +37,13 @@ function verifyJWT(token: string): User | undefined {
 app.use((req, res, next) => {
   const token = req.cookies?.token;
   if (!token) {
-    return res.status(401).json({ 
-      status: "error",
-      error: "unauthorized",
-      message: "User is not logged in."
-    });
+    return ResponseError.unauthorized(res);
   }
   
   const user = verifyJWT(token);
   if (!user) {
-    res.status(403).json({
-      status: "error",
-      error: "unauthorized",
-      message: "Invalid or expired token." 
-    });
     res.clearCookie("token");
-    return;
+    return ResponseError.unauthorized(res, "invalid or expired token.");
   }
   
   req.user = user;
@@ -69,9 +61,5 @@ app.listen(8080, () => {
 });
 
 app.use((req, res) => {
-  res.status(404).send({
-    status: "error",
-    error: "not_found",
-    message: `unknown url`
-  });
+  ResponseError.not_found(res);
 })
