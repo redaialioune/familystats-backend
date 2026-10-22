@@ -3,14 +3,10 @@ import { Member, MemberPatchRequest, MemberPostRequest } from "../types";
 import { db } from "../db/sqlite";
 import { members as membersTable } from "../db/schema";
 import { eq } from "drizzle-orm";
-import { toNumber, validateMember } from "../utils";
+import { clamp, toNumber, validateMember } from "../utils";
 import { ResponseError, ResponseSuccess } from "../resp";
 
 const router = Router();
-
-function clamp(value: number, min: number, max: number) {
-  return Math.min(Math.max(value, min), max);
-}
 
 router.get("/all", async (req, res) => {
   if (req.user == undefined) {

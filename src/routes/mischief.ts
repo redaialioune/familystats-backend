@@ -2,7 +2,7 @@ import { db } from "../db/sqlite";
 import { Router } from "express";
 import { ResponseError, ResponseSuccess } from "../resp";
 import { MemberPostRequest, MischiefPostRequest } from "../types";
-import { toNumber, validateMember } from "../utils";
+import { clamp, toNumber, validateMember } from "../utils";
 import { mischief as mischiefTable } from "../db/schema";
 
 const router = Router();
@@ -32,7 +32,7 @@ router.post("/:memberId", async (req, res) => {
 
 	await db.insert(mischiefTable).values({
 		memberId: memberId,
-		deduction: deduction,
+		deduction: clamp(deduction, 0, 20),
 		comment: comment
 	});
 
