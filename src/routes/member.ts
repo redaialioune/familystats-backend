@@ -4,9 +4,9 @@ import { db } from "../db/sqlite";
 import { members as membersTable } from "../db/schema";
 import { eq } from "drizzle-orm";
 import { toNumber } from "../utils";
+import { ResponseError, ResponseSuccess } from "../resp";
 
 const router = Router();
-
 async function validateMember(userId: number, id: number): Promise<boolean> {
   const memberData = await db.query.members.findFirst({
     where: (members, {eq}) => eq(members.id, id)
@@ -33,43 +33,29 @@ router.delete("/:id", async (req, res) => {
   }
 
   const id = toNumber(req.params.id);
-  // TODO: make a global error utility for backend that has all types of errors
-  // and returns { status, error } with the message being custom
   if (id === undefined) {
-    res.status(400).json({
-      status: "error",
-      error: "invalid_url",
-      message: "expected the id to be an integer."
-    });
+    ResponseError.invalid_url_params(res, "expected the id to be an integer.");
     return;
   }
 
   const accessible = await validateMember(req.user.id, id);
   if (!accessible) {
-    res.status(403).json({
-      status: "error",
-      error: "no_access",
-      message: "you cannot delete a member that you do not have access to."
-    });
+    ResponseError.no_access(res, "you cannot delete a member that you do not have access to.");
     return;
   }
 
   await db.delete(membersTable).where(eq(membersTable.id, id));
-  res.status(204).json({ status: "ok" });
+  ResponseSuccess.json(res, 204);
 })
 
 router.post("/", async (req, res) => {
-  const { firstName, familyName, born } = req.body as MemberPostRequest;
-  if (!firstName || !familyName || !born) {
-    res.status(400).json({ 
-      status: "error",
-      error: "missing_fields",
-      message: "missing required fields." 
-    });
+  if (req.user === undefined) {
     return;
   }
 
-  if (req.user === undefined) {
+  const { firstName, familyName, born } = req.body as MemberPostRequest;
+  if (!firstName || !familyName || !born) {
+    ResponseError.missing_fields(res, "missing required fields.");
     return;
   }
 
@@ -80,7 +66,7 @@ router.post("/", async (req, res) => {
     born: new Date(born)
   }).returning();
 
-  res.status(201).json({ status: "ok", ...members[0] });
+  ResponseSuccess.json(res, 201, members[0]);
 });
 
 router.patch("/:id", async (req, res) => {
@@ -91,30 +77,23 @@ router.patch("/:id", async (req, res) => {
   
   const id = toNumber(req.params.id);
   if (id === undefined) {
-    res.status(400).json({
-      status: "error",
-      error: "invalid_url",
-      message: "expected the id to be an integer."
-    });
+    ResponseError.invalid_url_params(res, "expected the id to be an integer.");
     return;
   }
 
   const accessible = await validateMember(req.user.id, id);
   if (!accessible) {
-    res.status(403).json({
-      status: "error",
-      error: "no_access",
-      message: "you cannot delete a member that you do not have access to."
-    });
+    ResponseError.no_access(res, "you cannot delete a member that you do not have access to.");
     return;
   }
 
+  // PATCHES //
   if (behaviour_note !== undefined) {
     await db.update(membersTable).set({ behaviour: behaviour_note }).where(eq(membersTable.id, id));
-    return;
   }
+  //         //
 
-  res.status(200).json({ status: "ok" });
+  ResponseSuccess.json(res, 200);
 });
 
 export default router;
