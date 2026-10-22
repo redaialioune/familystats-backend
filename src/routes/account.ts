@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { Router } from "express";
 import { users as usersTable } from "../db/schema";
 import { db } from "../db/sqlite";
+import { ResponseError, ResponseSuccess } from "../resp";
 
 const router = Router();
 
@@ -12,15 +13,15 @@ router.get("/me", async (req, res) => {
   
   if (user == undefined) {
     res.clearCookie("token");
-    res.status(401).json({ 
-      status: "error",
-      error: "no_user",
-      message: "User does not exist. Please re-login." 
-    });
+    ResponseError.custom(res, 401, "no_user", "please re-login");
     return;
   }
 
-  res.status(200).send({ status: "ok", ...req.user });
+  if (req.user === undefined) {
+    return;
+  }
+
+  ResponseSuccess.object(res, 200, req.user);
 });
 
 // TODO: re-implement these after short-lived tokens have been implemented.

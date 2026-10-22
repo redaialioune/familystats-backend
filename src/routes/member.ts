@@ -24,7 +24,7 @@ router.get("/all", async (req, res) => {
     .from(membersTable)
     .where(eq(membersTable.userId, req.user.id));
 
-  res.status(200).json(members);
+  ResponseSuccess.array(res, 200, members);
 });
 
 router.delete("/:id", async (req, res) => {
@@ -45,7 +45,7 @@ router.delete("/:id", async (req, res) => {
   }
 
   await db.delete(membersTable).where(eq(membersTable.id, id));
-  ResponseSuccess.json(res, 204);
+  ResponseSuccess.object(res, 204);
 })
 
 router.post("/", async (req, res) => {
@@ -66,7 +66,7 @@ router.post("/", async (req, res) => {
     born: new Date(born)
   }).returning();
 
-  ResponseSuccess.json(res, 201, members[0]);
+  ResponseSuccess.object(res, 201, members[0]);
 });
 
 router.patch("/:id", async (req, res) => {
@@ -93,7 +93,7 @@ router.patch("/:id", async (req, res) => {
   }
   //         //
 
-  ResponseSuccess.json(res, 200);
+  ResponseSuccess.object(res, 200);
 });
 
 export default router;
