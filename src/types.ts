@@ -18,6 +18,14 @@ export interface Member {
   createdAt: Date;
 }
 
+export interface Mischief {
+  id: number;
+  memberId: number;
+  deduction: number;
+  comment: string;
+  createdAt: Date;
+}
+
 export interface MemberPostRequest {
   firstName: string;
   familyName: string;
