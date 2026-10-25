@@ -3,7 +3,7 @@ import { Member, MemberPatchRequest, MemberPostRequest } from "../types";
 import { db } from "../db/sqlite";
 import { members as membersTable } from "../db/schema";
 import { eq } from "drizzle-orm";
-import { clamp, toNumber, validateMember } from "../utils";
+import { clamp, getMember, toNumber, validateMember } from "../utils";
 import { ResponseError, ResponseSuccess } from "../resp";
 
 const router = Router();
@@ -68,7 +68,7 @@ router.post("/", async (req, res) => {
 });
 
 router.patch("/:id", async (req, res) => {
-  const { behaviour_note } = req.body as MemberPatchRequest;
+  const { deduction } = req.body as MemberPatchRequest;
   if (req.user === undefined) {
     return;
   }
@@ -79,16 +79,16 @@ router.patch("/:id", async (req, res) => {
     return;
   }
 
-  const accessible = await validateMember(req.user.id, id);
-  if (!accessible) {
+  const member = await getMember(req.user.id, id);
+  if (member === undefined) {
     ResponseError.no_access(res, "you cannot delete a member that you do not have access to.");
     return;
   }
 
   // PATCHES //
-  if (behaviour_note !== undefined && typeof behaviour_note == "number") {
-    const restriction = Math.min(behaviour_note, 20);
-    await db.update(membersTable).set({ behaviour: restriction }).where(eq(membersTable.id, id));
+  if (deduction !== undefined && typeof deduction == "number") {
+    const behaviour = member.behaviour - Math.min(deduction, 20);
+    await db.update(membersTable).set({behaviour}).where(eq(membersTable.id, id));
   }
   //         //
 

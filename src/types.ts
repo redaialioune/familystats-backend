@@ -33,7 +33,7 @@ export interface MemberPostRequest {
 }
 
 export interface MemberPatchRequest {
-  behaviour_note?: number;
+  deduction?: number;
 }
 
 export interface MischiefPostRequest {
