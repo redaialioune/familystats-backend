@@ -42,6 +42,6 @@ export interface MischiefPostRequest {
 }
 
 export interface MischiefPatchRequest {
-  comment?: string;
-  deduction?: number;
+  comment: string;
+  deduction: number;
 }
