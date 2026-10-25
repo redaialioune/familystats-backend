@@ -8,6 +8,40 @@ import { eq } from "drizzle-orm";
 
 const router = Router();
 
+router.delete("/:memberId/:mischiefId", async (req, res) => {
+  if (req.user == undefined) {
+    return;
+  }
+
+  const memberId = toNumber(req.params.memberId);
+  const mischiefId = toNumber(req.params.mischiefId);
+	if (memberId === undefined || mischiefId === undefined) {
+    ResponseError.invalid_url_params(res);
+    return;
+  }
+
+	const accessible = await validateMember(req.user.id, memberId);
+  if (!accessible) {
+    ResponseError.no_access(res, "you cannot delete a mischief of a member that you do not have access to.");
+    return;
+  }
+
+  const mischiefData = await db.query.mischief.findFirst({
+    where: (mischiefs, { and, eq }) => and(
+      eq(mischiefs.id, mischiefId),
+      eq(mischiefs.memberId, memberId)
+    )
+  });
+
+  if (mischiefData === undefined) {
+    ResponseError.no_access(res);
+    return;
+  }
+
+  await db.delete(mischiefTable).where(eq(mischiefTable.id, mischiefId));
+  ResponseSuccess.object(res, 204);
+})
+
 router.get("/:memberId", async (req, res) => {
   if (req.user == undefined) {
     return;

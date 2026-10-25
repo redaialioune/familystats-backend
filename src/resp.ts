@@ -21,7 +21,7 @@ export class ResponseError {
     });
   }
 
-	public static invalid_url_params(res: Response, message: string) {
+	public static invalid_url_params(res: Response, message: string = "invalid request") {
 		res.status(400).json({
 			status: "error",
 			error: "invalid_url_params",
@@ -29,7 +29,7 @@ export class ResponseError {
 		});
 	}
 
-  public static no_access(res: Response, message: string) {
+  public static no_access(res: Response, message: string = "no access") {
     res.status(403).json({
       status: "error",
       error: "no_access",
