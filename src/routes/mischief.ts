@@ -96,7 +96,7 @@ router.post("/:memberId", async (req, res) => {
 
 	await db.insert(mischiefTable).values({
 		memberId: memberId,
-		deduction: clamp(deduction, 0, 20),
+		deduction: Math.max(0, deduction),
 		comment: comment
 	});
 

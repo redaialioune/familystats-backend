@@ -87,7 +87,7 @@ router.patch("/:id", async (req, res) => {
 
   // PATCHES //
   if (deduction !== undefined && typeof deduction == "number") {
-    const behaviour = member.behaviour - Math.min(deduction, 20);
+    const behaviour = member.behaviour - deduction;
     await db.update(membersTable).set({behaviour}).where(eq(membersTable.id, id));
   }
   //         //
