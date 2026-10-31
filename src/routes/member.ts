@@ -20,6 +20,26 @@ router.get("/all", async (req, res) => {
   ResponseSuccess.array(res, 200, members);
 });
 
+router.get("/:id", async (req, res) => {
+  if (req.user == undefined) {
+    return;
+  }
+
+  const id = toNumber(req.params.id);
+  if (id === undefined) {
+    ResponseError.invalid_url_params(res, "expected the id to be an integer.");
+    return;
+  }
+
+  const member = await getMember(req.user.id, id);
+  if (member === undefined) {
+    ResponseError.no_access(res, "you cannot get a member that you do not have access to.");
+    return;
+  }
+
+  ResponseSuccess.object(res, 200, member);
+});
+
 router.delete("/:id", async (req, res) => {
   if (req.user == undefined) {
     return;
