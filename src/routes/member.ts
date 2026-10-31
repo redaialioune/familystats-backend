@@ -88,7 +88,7 @@ router.post("/", async (req, res) => {
 });
 
 router.patch("/:id", async (req, res) => {
-  const { deduction } = req.body as MemberPatchRequest;
+  const patch = req.body as MemberPatchRequest;
   if (req.user === undefined) {
     return;
   }
@@ -106,9 +106,22 @@ router.patch("/:id", async (req, res) => {
   }
 
   // PATCHES //
-  if (deduction !== undefined && typeof deduction == "number") {
-    const behaviour = member.behaviour - deduction;
+  if (patch.deduction !== undefined && typeof patch.deduction == "number") {
+    const behaviour = member.behaviour - patch.deduction;
     await db.update(membersTable).set({behaviour}).where(eq(membersTable.id, id));
+  }
+
+  if (patch.born !== undefined && typeof patch.born == "string") {
+    const born = new Date(patch.born); 
+    await db.update(membersTable).set({born}).where(eq(membersTable.id, id));
+  }
+
+  if (patch.firstName !== undefined && typeof patch.firstName == "string") {
+    await db.update(membersTable).set({ firstName: patch.firstName }).where(eq(membersTable.id, id));
+  }
+
+  if (patch.familyName !== undefined && typeof patch.familyName == "string") {
+    await db.update(membersTable).set({ familyName: patch.familyName }).where(eq(membersTable.id, id));
   }
   //         //
 

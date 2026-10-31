@@ -33,6 +33,9 @@ export interface MemberPostRequest {
 }
 
 export interface MemberPatchRequest {
+  firstName?: string;
+  familyName?: string;
+  born?: string;
   deduction?: number;
 }
 
