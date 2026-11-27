@@ -1,9 +1,9 @@
-import { User } from "./types";
 import { FRONTEND_URL } from "./constants";
+import { ResponseError } from "./resp";
+import { verifyJWT } from "./utils";
 import express from "express";
 import cookieParser from "cookie-parser"
 import passport from "passport"
-import jwt from "jsonwebtoken"
 import cors from "cors"
 import "./db/sqlite";
 import "./auth";
@@ -13,7 +13,7 @@ import googleAuth from "./routes/googleAuth";
 import accountRoute from "./routes/account";
 import memberRoute from "./routes/member";
 import mischiefRoute from "./routes/mischief"
-import { ResponseError } from "./resp";
+import mainRoute from "./routes/main"
 //        //
 
 const app = express();
@@ -26,15 +26,12 @@ app.use(passport.initialize());
 app.use(express.json());
 app.use(googleAuth);
 
-function verifyJWT(token: string): User | undefined {
-  try {
-    return jwt.verify(token, process.env.JWT_SECRET!) as User;
-  } catch {
-    return undefined;
-  }
-}
-
 app.use((req, res, next) => {
+  if (req.url == "/register" || req.url == "/login") {
+    next();
+    return;
+  }
+
   const token = req.cookies?.token;
   if (token === undefined) {
     return ResponseError.unauthorized(res);
@@ -54,6 +51,7 @@ app.use((req, res, next) => {
 app.use("/account", accountRoute);
 app.use("/member", memberRoute);
 app.use("/mischief", mischiefRoute);
+app.use("/", mainRoute);
 
 // OTHER //
 app.listen(8080, () => {

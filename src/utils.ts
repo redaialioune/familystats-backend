@@ -1,5 +1,6 @@
 import { db } from "./db/sqlite";
-import { Member } from "./types";
+import { Member, User } from "./types";
+import jwt from "jsonwebtoken"
 
 export function toNumber(from: string): number | undefined {
   const parsed = Number.parseInt(from, 10);
@@ -32,4 +33,12 @@ export async function getMember(userId: number, id: number): Promise<Member | un
 
 export function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max);
+}
+
+export function verifyJWT(token: string): User | undefined {
+  try {
+    return jwt.verify(token, process.env.JWT_SECRET!) as User;
+  } catch {
+    return undefined;
+  }
 }
