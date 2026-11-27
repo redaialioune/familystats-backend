@@ -31,6 +31,14 @@ export async function getMember(userId: number, id: number): Promise<Member | un
   return memberData;
 }
 
+export async function userExists(username: string, email: string): Promise<boolean> {
+  const userData = await db.query.users.findFirst({
+    where: (users, {eq, or}) => or(eq(users.username, username), eq(users.email, email))
+  });
+
+  return userData !== undefined;
+}
+
 export function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max);
 }

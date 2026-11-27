@@ -37,7 +37,7 @@ export class ResponseError {
     });
   }
 
-  public static missing_fields(res: Response, message: string) {
+  public static missing_fields(res: Response, message: string = "missing fields") {
     res.status(400).json({ 
       status: "error",
       error: "missing_fields",
@@ -49,6 +49,14 @@ export class ResponseError {
     res.status(400).json({ 
       status: "error",
       error: "bad_fields",
+      message: message
+    });
+  }
+
+  public static conflict(res: Response, message: string = "conflict") {
+    res.status(409).json({
+      status: "error",
+      error: "conflict",
       message: message
     });
   }
