@@ -2,7 +2,8 @@ import { Router } from "express";
 import { ResponseError, ResponseSuccess } from "../resp";
 import { db } from "../db/sqlite";
 import { users as usersTable } from "../db/schema";
-import { userExists } from "../utils";
+import { createJWTToken, userExists } from "../utils";
+import { hash } from "bcryptjs";
 
 const router = Router();
 
@@ -21,8 +22,27 @@ router.post("/register", async (req, res) => {
   if (exists) {
     return ResponseError.conflict(res, "a user with the same username or email already exists.");
   }
-  
- // ResponseSuccess.object(res, 204);
+
+  const pswdHash = await hash(password, 10);
+  const user = {
+    username: username,
+    email: email,
+    photo: null
+  };
+
+  const dbUsers = await db.insert(usersTable).values({
+    passwordHash: pswdHash,
+    ...user
+  }).returning();
+
+  req.user = {
+    id: dbUsers[0].id,
+    createdAt: dbUsers[0].createdAt,
+    ...user
+  }
+
+  createJWTToken(res, req);
+  ResponseSuccess.object(res, 204);
 });
 
 export default router;

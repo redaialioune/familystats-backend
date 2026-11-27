@@ -3,8 +3,9 @@ import { DASHBOARD_URL } from "../constants";
 import passport from "passport";
 import jwt from "jsonwebtoken";
 import { ResponseError } from "../resp";
+import { createJWTToken } from "../utils";
 
-const router = Router();
+export const router = Router();
 
 router.get("/auth/google", passport.authenticate("google", { scope: ["profile", "email"] }));
 router.get("/auth/google/callback", passport.authenticate("google", { 
@@ -15,15 +16,7 @@ router.get("/auth/google/callback", passport.authenticate("google", {
     return ResponseError.unauthorized(res);
   }
 
-  // TODO: make this a short-lived token and use refresh tokens every time they expire
-  const token = jwt.sign(req.user, process.env.JWT_SECRET!, { expiresIn: "7d" });
-  res.cookie("token", token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV! == "production",
-    sameSite: "strict",
-    maxAge: 7 * 24 * 60 * 60 * 1000  
-  });
-
+  createJWTToken(res, req);
   res.redirect(DASHBOARD_URL);
 });
 
