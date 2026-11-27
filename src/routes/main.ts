@@ -9,8 +9,7 @@ import { userExists } from "../utils/db";
 const router = Router();
 
 router.post("/register", async (req, res) => {
-  const token = req.cookies?.token;
-  if (token !== undefined) {
+  if (req.user !== undefined) {
     return ResponseError.no_access(res);
   }
 

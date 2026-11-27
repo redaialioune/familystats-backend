@@ -27,12 +27,12 @@ app.use(express.json());
 app.use(googleAuth);
 
 app.use((req, res, next) => {
-  if (req.url == "/register" || req.url == "/login") {
+  const token = req.cookies?.token;
+  if (token === undefined && (req.url == "/register" || req.url == "/login")) {
     next();
     return;
   }
 
-  const token = req.cookies?.token;
   if (token === undefined) {
     return ResponseError.unauthorized(res);
   }
@@ -42,7 +42,7 @@ app.use((req, res, next) => {
     res.clearCookie("token");
     return ResponseError.unauthorized(res, "invalid or expired token.");
   }
-  
+
   req.user = user;
   next();
 });
