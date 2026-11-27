@@ -1,6 +1,5 @@
 import { FRONTEND_URL } from "./constants";
 import { ResponseError } from "./resp";
-import { verifyJWT } from "./utils";
 import express from "express";
 import cookieParser from "cookie-parser"
 import passport from "passport"
@@ -14,6 +13,7 @@ import accountRoute from "./routes/account";
 import memberRoute from "./routes/member";
 import mischiefRoute from "./routes/mischief"
 import mainRoute from "./routes/main"
+import { verifyJWT } from "./utils/jwt";
 //        //
 
 const app = express();

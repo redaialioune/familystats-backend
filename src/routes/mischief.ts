@@ -2,9 +2,9 @@ import { db } from "../db/sqlite";
 import { Router } from "express";
 import { ResponseError, ResponseSuccess } from "../resp";
 import { Mischief, MischiefPatchRequest, MischiefPostRequest } from "../types";
-import { toNumber, validateMember } from "../utils";
 import { mischief as mischiefTable } from "../db/schema";
 import { eq } from "drizzle-orm";
+import { toNumber, validateMember } from "../utils/general";
 
 const router = Router();
 

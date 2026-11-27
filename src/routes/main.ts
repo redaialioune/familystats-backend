@@ -2,8 +2,9 @@ import { Router } from "express";
 import { ResponseError, ResponseSuccess } from "../resp";
 import { db } from "../db/sqlite";
 import { users as usersTable } from "../db/schema";
-import { createJWTToken, userExists } from "../utils";
 import { hash } from "bcryptjs";
+import { createJWTToken } from "../utils/jwt";
+import { userExists } from "../utils/db";
 
 const router = Router();
 

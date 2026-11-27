@@ -3,8 +3,9 @@ import { Member, MemberPatchRequest, MemberPostRequest } from "../types";
 import { db } from "../db/sqlite";
 import { members as membersTable } from "../db/schema";
 import { eq } from "drizzle-orm";
-import { clamp, getMember, toNumber, validateMember } from "../utils";
 import { ResponseError, ResponseSuccess } from "../resp";
+import { toNumber, validateMember } from "../utils/general";
+import { getMember } from "../utils/db";
 
 const router = Router();
 
