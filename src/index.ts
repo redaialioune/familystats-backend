@@ -1,5 +1,6 @@
 import { FRONTEND_URL } from "./constants";
 import { ResponseError } from "./resp";
+import { verifyJWT } from "./utils/jwt";
 import express from "express";
 import cookieParser from "cookie-parser"
 import passport from "passport"
@@ -13,8 +14,11 @@ import accountRoute from "./routes/account";
 import memberRoute from "./routes/member";
 import mischiefRoute from "./routes/mischief"
 import mainRoute from "./routes/main"
-import { verifyJWT } from "./utils/jwt";
 //        //
+
+// MIDDLEWARES //
+import authMiddleware from "./middleware/auth"
+//             //
 
 const app = express();
 app.use(cors({
@@ -26,28 +30,10 @@ app.use(passport.initialize());
 app.use(express.json());
 app.use(googleAuth);
 
-app.use((req, res, next) => {
-  const token = req.cookies?.token;
-  if (token === undefined && (req.url == "/register" || req.url == "/login")) {
-    next();
-    return;
-  }
+// MIDDLEWARES //
+app.use(authMiddleware);
 
-  if (token === undefined) {
-    return ResponseError.unauthorized(res);
-  }
-  
-  const user = verifyJWT(token);
-  if (user === undefined) {
-    res.clearCookie("token");
-    return ResponseError.unauthorized(res, "invalid or expired token.");
-  }
-
-  req.user = user;
-  next();
-});
-
-// EVERYTHING ELSE GOES HERE
+// ROUTES //
 app.use("/account", accountRoute);
 app.use("/member", memberRoute);
 app.use("/mischief", mischiefRoute);
@@ -58,6 +44,6 @@ app.listen(8080, () => {
   console.log(`server running on http://localhost:8080`);
 });
 
-app.use((req, res) => {
+app.use((_, res) => {
   ResponseError.not_found(res);
 })
