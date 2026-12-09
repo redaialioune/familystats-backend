@@ -1,7 +1,7 @@
 import { FRONTEND_URL } from "./constants";
 import { ResponseError } from "./resp";
 import { Routes } from "./routes/routes";
-import { Middlewares } from "./middleware/middleware";
+import { Middlewares } from "./middleware/middlewares";
 import express from "express";
 import cookieParser from "cookie-parser"
 import passport from "passport"

@@ -5,6 +5,9 @@
 		"target": "ES2023",
 		"strict": true,
 		"strictNullChecks": true,
-		"noImplicitAny": false
+		"noImplicitAny": false,
+		"paths": {
+			"@/*": ["./src/*"]
+		}
 	}
 }   

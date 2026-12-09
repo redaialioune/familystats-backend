@@ -1,7 +1,7 @@
 import { Router } from "express";
-import { DASHBOARD_URL } from "../constants";
-import { ResponseError } from "../resp";
-import { createJWTToken } from "../utils/jwt";
+import { DASHBOARD_URL } from "@/constants";
+import { ResponseError } from "@/resp";
+import { createJWTToken } from "@/utils/jwt";
 import passport from "passport";
 
 export const router = Router();

@@ -1,11 +1,11 @@
-import { validatePassword, validateUsername, validateEmail } from "../utils/validator";
+import { validatePassword, validateUsername, validateEmail } from "@/utils/validator";
 import { Router } from "express";
-import { ResponseError, ResponseSuccess } from "../resp";
-import { db } from "../db/sqlite";
-import { users as usersTable } from "../db/schema";
+import { ResponseError, ResponseSuccess } from "@/resp";
+import { db } from "@/db/sqlite";
+import { users as usersTable } from "@/db/schema";
 import { hash, compare } from "bcryptjs";
-import { createJWTToken } from "../utils/jwt";
-import { getUser } from "../utils/db";
+import { createJWTToken } from "@/utils/jwt";
+import { getUser } from "@/utils/db";
 
 const router = Router();
 
