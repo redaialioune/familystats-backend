@@ -3,23 +3,62 @@ import { Router } from "express";
 import { ResponseError, ResponseSuccess } from "../resp";
 import { db } from "../db/sqlite";
 import { users as usersTable } from "../db/schema";
-import { hash } from "bcryptjs";
+import { hash, compare } from "bcryptjs";
 import { createJWTToken } from "../utils/jwt";
-import { userExists } from "../utils/db";
+import { getUser } from "../utils/db";
 
 const router = Router();
 
-function validateFields(username: string, password: string, email: string): string | null {
-  const vusername = validateUsername(username);
+function validateFields(password: string, username?: string, email?: string): string | null {
+  if (username !== undefined) {
+    const vusername = validateUsername(username);
+    if (vusername !== null) return vusername;
+  }
+
+  if (email !== undefined) {
+    const vemail = validateEmail(email);
+    if (vemail !== null) return vemail;
+  }
+
   const vpswd = validatePassword(password);
-  const vemail = validateEmail(email);
-
-  if (vusername !== null) return vusername;
   if (vpswd !== null) return vpswd;
-  if (vemail !== null) return vemail;
-
   return null;
 }
+
+router.post("/login", async (req, res) => {
+  if (req.user !== undefined) {
+    return ResponseError.no_access(res);
+  }
+
+  const {username, email, password} = req.body;
+  if ((username === undefined && email === undefined) || password === undefined) {
+    return ResponseError.bad_fields(res);
+  }
+
+  const validFields = validateFields(password, username, email);
+  if (validFields !== null) {
+    return ResponseError.bad_fields(res, validFields);
+  }
+
+  const dbUser = await getUser(username ?? "", email ?? "");
+  if (dbUser === undefined) {
+    return ResponseError.unauthorized(res, "invalid credentials");
+  }
+
+  const {passwordHash, ...user} = dbUser;
+  if (passwordHash === null) {
+    return ResponseError.unauthorized(res, "invalid credentials");
+  }
+  
+  const comparison = await compare(password, passwordHash);
+  if (!comparison) {
+    return ResponseError.unauthorized(res, "invalid credentials");
+  }
+
+  req.user = user;
+  createJWTToken(res, req);
+  ResponseSuccess.object(res, 204);
+});
 
 router.post("/register", async (req, res) => {
   if (req.user !== undefined) {
@@ -31,34 +70,26 @@ router.post("/register", async (req, res) => {
     return ResponseError.bad_fields(res);
   }
 
-  const validFields = validateFields(username, password, email);
+  const validFields = validateFields(password, username, email);
   if (validFields !== null) {
     return ResponseError.bad_fields(res, validFields);
   }
 
-  const exists = await userExists(username, email);
-  if (exists) {
+  const dbUser = await getUser(username, email);
+  if (dbUser !== undefined) {
     return ResponseError.conflict(res, "a user with the same username or email already exists.");
   }
 
   const pswdHash = await hash(password, 10);
-  const user = {
+  const dbUsers = await db.insert(usersTable).values({
+    passwordHash: pswdHash,
     username: username,
     email: email,
     photo: null
-  };
-
-  const dbUsers = await db.insert(usersTable).values({
-    passwordHash: pswdHash,
-    ...user
   }).returning();
 
-  req.user = {
-    id: dbUsers[0].id,
-    createdAt: dbUsers[0].createdAt,
-    ...user
-  }
-
+  const {passwordHash, ...user} = dbUsers[0];
+  req.user = user
   createJWTToken(res, req);
   ResponseSuccess.object(res, 204);
 });
