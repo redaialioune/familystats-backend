@@ -1,6 +1,6 @@
 import { FRONTEND_URL } from "./constants";
 import { ResponseError } from "./resp";
-import { Routes } from "./routes/Routes";
+import { Routes } from "./routes/routes";
 import { Middlewares } from "./middleware/middleware";
 import express from "express";
 import cookieParser from "cookie-parser"
@@ -17,7 +17,6 @@ app.use(cors({
 app.use(cookieParser());
 app.use(passport.initialize());
 app.use(express.json());
-app.use(Routes.googleAuth);
 
 // MIDDLEWARES //
 app.use(Middlewares.auth);
@@ -26,7 +25,10 @@ app.use(Middlewares.auth);
 app.use("/account", Routes.account);
 app.use("/member", Routes.member);
 app.use("/mischief", Routes.mischief);
-app.use("/", Routes.main);
+
+// AUTH ROUTES //
+app.use("/auth/google", Routes.googleAuth);
+app.use("/auth", Routes.defaultAuth);
 
 // OTHER //
 app.listen(8080, () => {

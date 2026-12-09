@@ -4,7 +4,7 @@ import { verifyJWT } from "../utils/jwt";
 
 function middleware(req: Request, res: Response, next: NextFunction) {
   const token = req.cookies?.token;
-  if (token === undefined && (req.url == "/register" || req.url == "/login")) {
+  if (token === undefined && req.url.startsWith("/auth")) {
     next();
     return;
   }
