@@ -1,17 +1,13 @@
 import { FRONTEND_URL } from "./constants";
 import { ResponseError } from "./resp";
-import { verifyJWT } from "./utils/jwt";
 import { Routes } from "./routes/Routes";
+import { Middlewares } from "./middleware/middleware";
 import express from "express";
 import cookieParser from "cookie-parser"
 import passport from "passport"
 import cors from "cors"
 import "./db/sqlite";
 import "./auth";
-
-// MIDDLEWARES //
-import authMiddleware from "./middleware/auth"
-//             //
 
 const app = express();
 app.use(cors({
@@ -24,7 +20,7 @@ app.use(express.json());
 app.use(Routes.googleAuth);
 
 // MIDDLEWARES //
-app.use(authMiddleware);
+app.use(Middlewares.auth);
 
 // ROUTES //
 app.use("/account", Routes.account);
