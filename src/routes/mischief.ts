@@ -4,7 +4,8 @@ import { ResponseError, ResponseSuccess } from "../resp";
 import { Mischief, MischiefPatchRequest, MischiefPostRequest } from "../types";
 import { mischief as mischiefTable } from "../db/schema";
 import { eq } from "drizzle-orm";
-import { toNumber, validateMember } from "../utils/general";
+import { toNumber } from "../utils/general";
+import { validateMember } from "@/utils/db";
 
 const router = Router();
 

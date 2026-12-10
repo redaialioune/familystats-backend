@@ -22,3 +22,11 @@ export async function getUser(username: string, email: string): Promise<InferSel
 
   return userData;
 }
+
+export async function validateMember(userId: number, id: number): Promise<boolean> {
+  const memberData = await db.query.members.findFirst({
+    where: (members, {eq}) => eq(members.id, id)
+  });
+
+  return memberData !== undefined && memberData.userId === userId;
+}

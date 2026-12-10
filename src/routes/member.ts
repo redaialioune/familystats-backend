@@ -4,8 +4,8 @@ import { db } from "../db/sqlite";
 import { members as membersTable } from "../db/schema";
 import { eq } from "drizzle-orm";
 import { ResponseError, ResponseSuccess } from "../resp";
-import { toNumber, validateMember } from "../utils/general";
-import { getMember } from "../utils/db";
+import { toNumber } from "../utils/general";
+import { getMember, validateMember } from "../utils/db";
 
 const router = Router();
 
