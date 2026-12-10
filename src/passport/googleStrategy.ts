@@ -1,8 +1,8 @@
 import passport from "passport";
 import { Strategy as GoogleStrategy, Profile as GoogleProfile, VerifyCallback } from "passport-google-oauth20"
-import { db } from "./db/sqlite"
-import { User } from "./types";
-import { identities as identitiesTable, users as usersTable } from "./db/schema";
+import { db } from "@/db/sqlite"
+import { User } from "@/types";
+import { identities as identitiesTable, users as usersTable } from "@/db/schema";
 
 function getPrimary(profile: GoogleProfile): string | undefined {
   return profile.emails?.[0]?.value;
@@ -39,7 +39,7 @@ passport.use(new GoogleStrategy({
   clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
   callbackURL: "/auth/google/callback"
 },
-async (accessToken, refreshToken, profile, cb) => {
+async (_, __, profile, cb) => {
   const existingIdentity = await db.query.identities.findFirst({ 
     where: (identities, {eq}) => eq(identities.provider, "Google") && eq(identities.subject, profile.id) 
   });
@@ -92,11 +92,3 @@ async (accessToken, refreshToken, profile, cb) => {
     createdAt: users[0].createdAt
   });
 }));
-
-passport.serializeUser((user, done) => {
-  return done(null, user);
-});
-
-passport.deserializeUser((user: User, done) => {
-  return done(null, user);
-});

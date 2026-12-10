@@ -7,7 +7,10 @@ import cookieParser from "cookie-parser"
 import passport from "passport"
 import cors from "cors"
 import "./db/sqlite";
-import "./auth";
+
+// PASSORT //
+import "./passport/passport";
+import "./passport/googleStrategy";
 
 const app = express();
 app.use(cors({
