@@ -1,8 +1,8 @@
 import { Router } from "express";
 import { DASHBOARD_URL } from "@/constants";
 import { ResponseError } from "@/resp";
-import { createJWTToken } from "@/utils/jwt";
 import passport from "passport";
+import { createSession, createSessionCookie } from "@/session";
 
 export const router = Router();
 
@@ -10,12 +10,14 @@ router.get("/", passport.authenticate("google", { scope: ["profile", "email"] })
 router.get("/callback", passport.authenticate("google", { 
   failureRedirect: "/google/failure",
   session: false
-}), (req, res) => {
+}), async (req, res) => {
   if (req.user === undefined) {
     return ResponseError.unauthorized(res);
   }
 
-  createJWTToken(res, req);
+  const token = await createSession(req.user.id);
+  createSessionCookie(token, res);
+  // TODO: shouldn't the frontend redirect instead?
   res.redirect(DASHBOARD_URL);
 });
 

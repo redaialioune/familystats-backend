@@ -4,7 +4,6 @@ import { ResponseError, ResponseSuccess } from "@/resp";
 import { db } from "@/db/sqlite";
 import { users as usersTable } from "@/db/schema";
 import { hash, compare } from "bcryptjs";
-import { createJWTToken } from "@/utils/jwt";
 import { getUser } from "@/utils/db";
 import { createSession, createSessionCookie } from "@/session";
 
