@@ -31,7 +31,8 @@ app.use("/mischief", Routes.mischief);
 
 // AUTH ROUTES //
 app.use("/auth/google", Routes.googleAuth);
-app.use("/auth", Routes.defaultAuth);
+app.use("/auth", Routes.localAuth);
+app.use("/auth/refresh", Routes.refresh);
 
 // OTHER //
 app.listen(8080, () => {

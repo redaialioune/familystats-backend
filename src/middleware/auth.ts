@@ -3,11 +3,13 @@ import { ResponseError } from "../resp";
 import { db } from "@/db/sqlite";
 import { createSession, createSessionCookie, revokeSession } from "@/session";
 
-  // TODO: create a handful of utility functions in utils/db.ts
-  // that handle the process of finding something in a table
+// TODO: create a handful of utility functions in utils/db.ts
+// that handle the process of finding something in a table
+
 async function middleware(req: Request, res: Response, next: NextFunction) {
   const token = req.cookies?.token;
-  if (token === undefined && req.url.startsWith("/auth")) {
+  const skip = ["/auth/register", "/auth/login", "/auth/google"];
+  if (token === undefined && skip.includes(req.url)) {
     next();
     return;
   }
@@ -25,11 +27,17 @@ async function middleware(req: Request, res: Response, next: NextFunction) {
     return ResponseError.unauthorized(res);
   }
 
+  if (session.expiresAt <= Date.now() && req.url === "/auth/refresh") {
+    setEmptyUserWithId(req, session.userId);
+    return next();
+  }
+
   if (session.expiresAt <= Date.now()) {
-    res.clearCookie("token");
     return ResponseError.unauthorized(res, "access token has expired. it must be refreshed.");
   }
 
+  // TODO: make user re-login instead when session is revoked?
+  // this has the same function as expiring
   if (session.revokesAt <= Date.now()) {
     res.clearCookie("token");
     const token = await createSession(session.userId);
@@ -49,6 +57,17 @@ async function middleware(req: Request, res: Response, next: NextFunction) {
   const { passwordHash, ...user } = dbUser;
   req.user = user;
   next();
+}
+
+// this method exists to verify if the token actually needs to be refreshed when using /auth/refresh
+function setEmptyUserWithId(req: Request, id: number) {
+  req.user = {
+    id: id,
+    username: "",
+    photo: null,
+    email: "",
+    createdAt: new Date()
+  };
 }
 
 export default middleware;
