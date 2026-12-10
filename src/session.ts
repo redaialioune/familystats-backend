@@ -1,13 +1,13 @@
 import { Response } from "express";
 import { sessions as sessionsTable } from "./db/schema";
 import { db } from "./db/sqlite";
-import { User } from "./types";
+import { eq } from "drizzle-orm";
 import crypto from "node:crypto"
 
-export async function createSession(user: User): Promise<string> {
+export async function createSession(userId: number): Promise<string> {
   const token = crypto.randomBytes(350).toString("base64url");
   await db.insert(sessionsTable).values({
-    userId: user.id,
+    userId: userId,
     token: token,
     expiresAt: Date.now() + (15 * 60 * 1000),
     revokesAt: Date.now() + (7 * 24 * 60 * 60 * 1000)
@@ -16,10 +16,14 @@ export async function createSession(user: User): Promise<string> {
   return token;
 }
 
-export async function sendSessionCookie(token: string, res: Response) {
+export async function createSessionCookie(token: string, res: Response) {
   res.cookie("token", token, {
     httpOnly: true,
     secure: process.env.NODE_ENV! == "production",
     sameSite: "strict"
   });
+}
+
+export async function revokeSession(id: number) {
+  await db.delete(sessionsTable).where(eq(sessionsTable.id, id));
 }

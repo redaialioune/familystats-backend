@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 import { ResponseError } from "../resp";
 import { db } from "@/db/sqlite";
+import { createSession, createSessionCookie, revokeSession } from "@/session";
 
   // TODO: create a handful of utility functions in utils/db.ts
   // that handle the process of finding something in a table
@@ -30,8 +31,10 @@ async function middleware(req: Request, res: Response, next: NextFunction) {
   }
 
   if (session.revokesAt <= Date.now()) {
-    console.log("TODO: revoke session and create new one");
-    return;
+    res.clearCookie("token");
+    const token = await createSession(session.userId);
+    await revokeSession(session.id);
+    createSessionCookie(token, res);
   }
 
   const dbUser = await db.query.users.findFirst({

@@ -6,7 +6,7 @@ import { users as usersTable } from "@/db/schema";
 import { hash, compare } from "bcryptjs";
 import { createJWTToken } from "@/utils/jwt";
 import { getUser } from "@/utils/db";
-import { createSession, sendSessionCookie } from "@/session";
+import { createSession, createSessionCookie } from "@/session";
 
 const router = Router();
 
@@ -56,8 +56,8 @@ router.post("/login", async (req, res) => {
     return ResponseError.unauthorized(res, "invalid credentials");
   }
 
-  const token = await createSession(user);
-  sendSessionCookie(token, res);
+  const token = await createSession(user.id);
+  createSessionCookie(token, res);
   req.user = user;
   ResponseSuccess.object(res, 204);
 });
@@ -91,8 +91,8 @@ router.post("/register", async (req, res) => {
   }).returning();
 
   const {passwordHash, ...user} = dbUsers[0];
-  const token = await createSession(user);
-  sendSessionCookie(token, res);
+  const token = await createSession(user.id);
+  createSessionCookie(token, res);
   req.user = user;
   ResponseSuccess.object(res, 204);
 });
