@@ -1,4 +1,3 @@
-export type CommentIssuer = "Father" | "Mother";
 export type Provider = "Google";
 export interface User {
   id: number,
