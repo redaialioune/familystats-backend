@@ -2,7 +2,7 @@ import accountRoute from "./account";
 import memberRoute from "./member";
 import mischiefRoute from "./mischief"
 import googleAuth from "./auth/googleAuth";
-import defaultAuth from "./auth/defaultAuth"
+import defaultAuth from "./auth/localAuth"
 
 export class Routes {
   public static account = accountRoute;
