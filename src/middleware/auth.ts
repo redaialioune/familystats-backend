@@ -24,12 +24,12 @@ async function middleware(req: Request, res: Response, next: NextFunction) {
     return ResponseError.unauthorized(res);
   }
 
-  if (session.expiresAt.getDate() >= Date.now()) {
+  if (session.expiresAt >= Date.now()) {
     res.clearCookie("token");
     return ResponseError.unauthorized(res, "access token has expired. it must be refreshed.");
   }
 
-  if (session.revokesAt.getDate() >= Date.now()) {
+  if (session.revokesAt >= Date.now()) {
     console.log("TODO: revoke session and create new one");
     return;
   }

@@ -14,8 +14,8 @@ export const sessions = sqliteTable("sessions", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   userId: integer("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
   token: text("token").notNull(),
-  expiresAt: integer("expiresAt", { mode: "timestamp" }).notNull(),
-  revokesAt: integer("revokesAt", { mode: "timestamp" }).notNull()
+  expiresAt: integer("expiresAt").notNull(),
+  revokesAt: integer("revokesAt").notNull()
 });
 
 // users who registered or logged in with a third-party

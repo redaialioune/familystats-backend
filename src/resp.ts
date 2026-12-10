@@ -5,7 +5,7 @@ export class ResponseError {
     res.status(status).json({ status: "error", error, message });
   }
 
-  public static unauthorized(res: Response, message: string = "user is not logged in.") {
+  public static unauthorized(res: Response, message: string = "no credentials.") {
     res.status(401).json({
       status: "error",
       error: "unauthorized",
