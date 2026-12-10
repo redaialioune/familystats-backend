@@ -14,7 +14,7 @@ export async function createSession(userId: number): Promise<string> {
     userId: userId,
     token: token,
     expiresAt: Date.now() + (15 * 60 * 1000),
-    revokesAt: Date.now() + (7 * 24 * 60 * 60 * 1000)
+    revokesAt: Date.now() + (6 * 30 * 24 * 60 * 60 * 1000)
   });
 
   return token;
