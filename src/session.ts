@@ -4,8 +4,12 @@ import { db } from "./db/sqlite";
 import { eq } from "drizzle-orm";
 import crypto from "node:crypto"
 
+export function generateToken(): string {
+  return crypto.randomBytes(350).toString("base64url");
+}
+
 export async function createSession(userId: number): Promise<string> {
-  const token = crypto.randomBytes(350).toString("base64url");
+  const token = generateToken();
   await db.insert(sessionsTable).values({
     userId: userId,
     token: token,
@@ -22,6 +26,18 @@ export async function createSessionCookie(token: string, res: Response) {
     secure: process.env.NODE_ENV! == "production",
     sameSite: "strict"
   });
+}
+
+export async function renewSession(sessionId: number): Promise<string> {
+  const token = generateToken();
+  await db.update(sessionsTable)
+    .set({
+      token: token,
+      expiresAt: Date.now() + (15 * 60 * 1000),
+    })
+    .where(eq(sessionsTable.id, sessionId));
+
+  return token;
 }
 
 export async function revokeSession(id: number) {

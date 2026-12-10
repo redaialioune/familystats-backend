@@ -28,7 +28,7 @@ async function middleware(req: Request, res: Response, next: NextFunction) {
   }
 
   if (session.expiresAt <= Date.now() && req.url === "/auth/refresh") {
-    setEmptyUserWithId(req, session.userId);
+    setEmptyUserWithId(req, session.id);
     return next();
   }
 
