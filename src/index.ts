@@ -22,6 +22,7 @@ app.use(passport.initialize());
 app.use(express.json());
 
 // MIDDLEWARES //
+app.use(Middlewares.ratelimit);
 app.use(Middlewares.auth);
 
 // ROUTES //

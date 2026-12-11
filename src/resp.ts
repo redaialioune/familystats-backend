@@ -1,6 +1,6 @@
 import { Response } from "express"
 
-export class ResponseError {
+export class ResponseError {  
   public static custom(res: Response, status: number, error: string, message: string) {
     res.status(status).json({ status: "error", error, message });
   }
@@ -60,6 +60,12 @@ export class ResponseError {
       message: message
     });
   }
+
+  public static ratelimit = {
+    status: "error",
+    error: "ratelimit",
+    message: "Too many requests, please try again later." 
+  };
 }
 
 export class ResponseSuccess {
