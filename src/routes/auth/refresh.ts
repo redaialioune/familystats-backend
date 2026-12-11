@@ -13,7 +13,6 @@ async function refresh(req: Request, res: Response) {
   }
 
   const token = await renewSession(req.user.id);
-  res.clearCookie("token");
   createSessionCookie(token, res);
   ResponseSuccess.object(res, 200);
 }
