@@ -3,6 +3,7 @@ import { Router } from "express";
 import { users as usersTable } from "../db/schema";
 import { db } from "../db/sqlite";
 import { ResponseError, ResponseSuccess } from "../resp";
+import { findSession, revokeSession } from "@/session";
 
 const router = Router();
 
@@ -24,22 +25,30 @@ router.get("/me", async (req, res) => {
   ResponseSuccess.object(res, 200, req.user);
 });
 
-// TODO: re-implement these after short-lived tokens have been implemented.
-/*
-router.post("/logout", (req, res) => {
+router.post("/logout", async (req, res) => {
+  if (req.user === undefined) {
+    return ResponseError.unauthorized(res);
+  }
+
+  const session = await findSession("token", req.cookies.token);
+  if (session === undefined) {
+    return ResponseError.unauthorized(res);
+  }
+
+  await revokeSession(session.id);
   res.clearCookie("token");
-  res.status(200).json({ ok: true });
+  ResponseSuccess.object(res, 200);
 })
 
-router.post("/delete", async (req, res) => {
+// TODO: add confirmation in the frontend
+router.delete("/", async (req, res) => {
   if (req.user === undefined) {
-    return res.status(400);
+    return ResponseError.unauthorized(res);
   }
 
   await db.delete(usersTable).where(eq(usersTable.id, req.user.id));
   res.clearCookie("token");
-  res.status(200).json({ ok: true });
+  ResponseSuccess.object(res, 200);
 });
-*/
 
 export default router;

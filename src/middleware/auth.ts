@@ -1,11 +1,10 @@
 import { NextFunction, Request, Response } from "express";
 import { ResponseError } from "../resp";
 import { db } from "@/db/sqlite";
-import { revokeSession } from "@/session";
+import { findSession, revokeSession } from "@/session";
 
-// TODO: create a handful of utility functions in utils/db.ts
-// that handle the process of finding something in a table
-
+// TODO: for each database table create their corresponding "find" function
+// TODO: move utils/db.ts to db/utils/member.ts, db/utils/user.ts ...
 async function middleware(req: Request, res: Response, next: NextFunction) {
   const token = req.cookies?.token;
   const skip = ["/auth/register", "/auth/login"];
@@ -18,10 +17,7 @@ async function middleware(req: Request, res: Response, next: NextFunction) {
     return ResponseError.unauthorized(res);
   }
 
-  const session = await db.query.sessions.findFirst({
-    where: (sessions, {eq}) => eq(sessions.token, token)
-  });
-
+  const session = await findSession("token", token);
   if (session === undefined) {
     res.clearCookie("token");
     return ResponseError.unauthorized(res);
