@@ -21,7 +21,7 @@ router.get("/callback", passport.authenticate("google", {
   res.redirect(DASHBOARD_URL);
 });
 
-router.get("/failure", (req, res) => {
+router.get("/failure", (_, res) => {
   res.send("Could not authenticate with google, please try again later.");
 });
 

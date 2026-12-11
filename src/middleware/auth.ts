@@ -8,8 +8,8 @@ import { revokeSession } from "@/session";
 
 async function middleware(req: Request, res: Response, next: NextFunction) {
   const token = req.cookies?.token;
-  const skip = ["/auth/register", "/auth/login", "/auth/google"];
-  if (token === undefined && skip.includes(req.url)) {
+  const skip = ["/auth/register", "/auth/login"];
+  if (token === undefined && (skip.includes(req.url) || req.url.startsWith("/auth/google"))) {
     next();
     return;
   }
