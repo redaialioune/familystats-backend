@@ -9,8 +9,8 @@ export async function createSession(userId: number): Promise<string> {
   await db.insert(sessionsTable).values({
     userId: userId,
     token: token,
-    expiresAt: Date.now() + (15 * 60 * 1000),
-    revokesAt: Date.now() + (6 * 30 * 24 * 60 * 60 * 1000)
+    expiresAt: getDuration("expiresAt"),
+    revokesAt: getDuration("revokesAt")
   });
 
   return token;
@@ -20,17 +20,15 @@ export async function createSessionCookie(token: string, res: Response) {
   res.cookie("token", token, {
     httpOnly: true,
     secure: process.env.NODE_ENV! == "production",
-    sameSite: "strict"
+    sameSite: "strict",
+    maxAge: getDuration("revokesAt")
   });
 }
 
 export async function renewSession(sessionId: number): Promise<string> {
   const token = generateToken();
   await db.update(sessionsTable)
-    .set({
-      token: token,
-      expiresAt: Date.now() + (15 * 60 * 1000),
-    })
+    .set({ token: token, expiresAt: getDuration("expiresAt") })
     .where(eq(sessionsTable.id, sessionId));
 
   return token;
@@ -41,6 +39,14 @@ export async function revokeSession(id: number) {
 }
 
 // SESSION UTILS //
+function getDuration(key: "expiresAt" | "revokesAt"): number {
+  if (key == "expiresAt") {
+    return Date.now() + (15 * 60 * 1000);
+  }
+
+  return Date.now() + (6 * 30 * 24 * 60 * 60 * 1000);
+}
+
 export function generateToken(): string {
   return crypto.randomBytes(350).toString("base64url");
 }
